@@ -33,8 +33,34 @@ The generated ESNI Resource Record must be deployed to the authoritative DNS ser
 
 ## 2. Using the "cli" Command
 
-TBD
+### 2.1. Running the Server
+
+As a server, the "cli" command accepts two options that are used for Encrypted SNI.
+
+`-E` option specifies the filename of the ESNI Resource Record.
+`-K` option specifies the filename of the ESNI private key. The option can be used more than once to specify multiple keys.
+
+The example below launches a TLS server running at 127.0.0.1:4433 using the keys and the Resource Record being generated in the examples above.
+
+```
+% ./cli -K esni-x25519.key -K esni-secp256r1.key -E esni-rr.bin -k server.key -c server.crt 127.0.0.1 4433
+```
+
+### 2.1. Running the Client
+
+There is no change to how the command is being run in client mode.
+The command automatically resolves the ESNI key associated to the server it connects to, by calling `res_query`.
+
+```
+% ./cli 127.0.0.1 4433
+```
 
 ## 3. API
+
+### 3.1. Server-side API
+
+TBD
+
+### 4.1. Client-side API
 
 TBD
