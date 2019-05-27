@@ -59,8 +59,12 @@ The command automatically resolves the ESNI key associated to the server it conn
 
 ### 3.1. Server-side API
 
-TBD
+`ptls_context_t::esni` is a NULL-terminated list of ESNI contexts. Each ESNI context contains a list of key exnchanges, as well as the information to be found in the ESNI Resource Record (e.g., cipher-suites, padded-length).
+
+For building the ESNI context, a helper function called `ptls_esni_init_context` is provided. The function accepts a `ptls_iovec_t` specifying the ESNI Resource Record and a NULL-terminated list of key exchanges.
+
+Its use can be found in the `setup_esni` function in `t/util.h`.
 
 ### 4.1. Client-side API
 
-TBD
+An application that is willing to use ESNI should setup `ptls_handshake_properties_t::client.esni_keys` to point to the ESNI Resource Record of the server the application is going to connect to. If set, picotls will parse the provided Resource Record and use the Encrypted SNI extension.
