@@ -5,7 +5,7 @@ The [OpenSSL](https://www.openssl.org) backend uses libcrypto (the crypto librar
 The minicrypto backend uses [micro-ecc](https://github.com/kmackay/micro-ecc) and [cifra](https://github.com/ctz/cifra).
 The MbedTLS back end provides cryptographic functions that are optimized for ARM based embedded platforms, using
 [MbedTLS](https://github.com/Mbed-TLS/mbedtls) -- but this still a work in progress, as signature and
-verification function are not supported yet.
+verification functions are not yet supported.
 
 ## Table of Contents
 
