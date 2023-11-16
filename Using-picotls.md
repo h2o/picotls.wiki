@@ -3,6 +3,9 @@ Picotls implements the [TLS 1.3 protocol](https://tlswg.github.io/tls13-spec/).
 The library relies on either of the two backends for cryptographic operations.
 The [OpenSSL](https://www.openssl.org) backend uses libcrypto (the crypto library part of OpenSSL) for the operations.
 The minicrypto backend uses [micro-ecc](https://github.com/kmackay/micro-ecc) and [cifra](https://github.com/ctz/cifra).
+The MbedTLS back end provides cryptographic functions that are optimized for ARM based embedded platforms, using
+[MbedTLS](https://github.com/Mbed-TLS/mbedtls) -- but this still a work in progress, as signature and
+verification function are not supported yet.
 
 ## Table of Contents
 
