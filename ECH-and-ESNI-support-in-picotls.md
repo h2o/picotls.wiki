@@ -1,5 +1,6 @@
-[Encrypted Server Name Indication for TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-esni/) (ESNI) is an extension to TLS 1.3 that sends the server name in an encrypted form.
-As of this writing, picotls supports [working group draft-02](https://datatracker.ietf.org/doc/draft-ietf-tls-esni/02/).
+[Encrypted Server Name Indication for TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-esni/) (ESNI) is an extension to TLS 1.3 that sends the server name in an encrypted form. In later drafts, the ESNI specification evolves into [Encrypted Client Hello](https://datatracker.ietf.org/doc/draft-ietf-tls-esni/17/)
+
+Early versions of picotls supported [working group draft-02](https://datatracker.ietf.org/doc/draft-ietf-tls-esni/02/), but the new versions support ECH. The documentation below is out of date.
 
 ## 1. Setup
 
