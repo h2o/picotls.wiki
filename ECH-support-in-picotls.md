@@ -49,10 +49,56 @@ int ptls_ech_encode_config(ptls_buffer_t *buf, uint8_t config_id, ptls_hpke_kem_
 The resulting configuration is encoded in the user provided buffer. It can then be published,
 for example in the DNS.
 
-### 1.2. Running the Server
+### 1.3. Running the Server
 
 When starting an ECH capable server, the application must provide an `ech_opener` callback,
-defined as:
+and a list of currently valid ECH configurations.
+
+The ECH extension in TLS is defined as:
+~~~
+      enum { outer(0), inner(1) } ECHClientHelloType;
+
+      struct {
+         ECHClientHelloType type;
+         select (ECHClientHello.type) {
+             case outer:
+                 HpkeSymmetricCipherSuite cipher_suite;
+                 uint8 config_id;
+                 opaque enc<0..2^16-1>;
+                 opaque payload<1..2^16-1>;
+             case inner:
+                 Empty;
+         };
+      } ECHClientHello;
+~~~
+On the server side, picotls decode the "cipher_suite" and "config_id"
+parameters, and the "enc" prefix, and then call the "create_opener"
+callback, documented in the PTLS context as 'ech.server.create_opener'.
+
+The opener signature is:
+~~~
+ptls_aead_context_t* ech_opener_callback(ptls_ech_create_opener_t * self,
+    ptls_hpke_kem_t** kem, ptls_hpke_cipher_suite_t** cipher, ptls_t* tls, 
+    uint8_t config_id, ptls_hpke_cipher_suite_id_t cipher_id, ptls_iovec_t enc, ptls_iovec_t info_prefix)
+~~~
+with the following parameters:
+
+- 'self' points to the "callback" structure documented in the 
+ptls context as ech.server.create_opener. Its first member is the "cb" pointer
+to the function, followed by implementation specific parameters.
+- 'kem' and "cipher" are output parameters, to be set by the callback.
+- 'tls is the ptls context
+- 'config_id' and 'cipher_id' are set to the value of the 'config_id' and 'cipher_suite'
+  parameters of the ECH extension in the client hello.
+- "enc" points to the content of the "enc" field of the ECH extension, i.e.,
+  the HPKE encapsulated key.
+- "info_prefix" points to the constant used when deriving the ECH keys -- in the
+  current code, this is set to "tls ech".
+
+The callback should find a configuration that matches the config_id, then
+perform the specified key exchange and return the aead key used to encrypt
+the payload.
+
 ~~~
 /**
  * ECH: creates the AEAD context to be used for "Open"-ing inner CH. Given `config_id`, the callback looks up the ECH config and the
@@ -80,12 +126,12 @@ of the configuration (typically through the DNS), passes it to Picotls when
 setting up the connection, and can use a post connection API to verify that
 the ECH process was successful.
 
-### 1.1. Configuration of TLS context
+### 2.1. Configuration of TLS context
 
 The client must configure the list of supported key exchanges and KEM in
 the in the `ech.client` parameter of `struct st_ptls_context_t`.
 
-### 1.2. Starting an ECH connection
+### 2.2. Starting an ECH connection
 
 The client retrieves the ECH configuration of the server and
 provides them in the `client.ech.configs` parameter of the handshake
